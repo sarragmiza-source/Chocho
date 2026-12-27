@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية لـ Chocho ♡</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #ffe3ee, #f3d9ff); padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 390px; background: #fff; border-radius: 26px;
+      padding: 26px 20px; text-align: center; box-shadow: 0 18px 45px rgba(170, 40, 105, .15);
+    }
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn .28s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    h2 { margin: 10px 0 6px; color: #b52468; font-size: 24px; }
+    p { margin: 0 0 16px; color: #6b5b63; font-size: 14px; line-height: 1.5; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 14px; border: 1.5px solid #f0c7db;
+      text-align: center; font-size: 15px; margin-bottom: 12px; outline: none;
+    }
+    input:focus { border-color: #d63384; }
+    button.btn {
+      width: 100%; padding: 13px; border: 0; border-radius: 16px; color: #fff; font-size: 16px;
+      font-weight: 700; cursor: pointer; background: linear-gradient(90deg, #ff6fa5, #c92a6d);
+    }
+    button.btn.secondary {
+      background: #141118; color: #ffb3d1; border: 1px solid #ff6fa5; margin-top: 10px;
+    }
+    .err { color: #c92a6d; font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+    .reply-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #fff3f8;
+      border: 1px solid #f3c4da; color: #8c1d56; font-size: 14px; font-weight: 600; display: none;
+    }
+    .reply-box.show { display: block; animation: fadeIn .25s ease; }
+
+    /* الظرف وورقة الرسالة */
+    .envelope {
+      width: 240px; height: 155px; margin: 22px auto; position: relative; cursor: pointer;
+      background: linear-gradient(180deg, #f9c4d8, #ee9ec0); border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(160, 40, 95, .2); overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .envelope::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0;
+      border-left: 120px solid transparent; border-right: 120px solid transparent;
+      border-top: 86px solid #ffd8e8;
+    }
+    .seal {
+      width: 48px; height: 48px; border-radius: 50%; background: #b81d4f; color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; z-index: 2;
+      box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    }
+    .letter-paper {
+      display: none; text-align: right; background: #fffaf5; border: 1.5px solid #f2cadc;
+      border-radius: 18px; padding: 18px 16px; margin: 14px 0; color: #5b2240;
+      font-size: 15px; line-height: 1.85; box-shadow: inset 0 0 0 3px #fff, 0 10px 24px rgba(170, 40, 105, .09);
+    }
+    .letter-paper.show { display: block; animation: fadeIn .35s ease; }
+
+    /* الألبوم */
+    .polaroid {
+      background: #fff; border: 1px solid #f3dce7; border-radius: 16px; padding: 10px 10px 16px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.08); margin: 12px 0;
+    }
+    .polaroid img { width: 100%; height: 250px; object-fit: cover; border-radius: 12px; background: #fdebf3; display: block; }
+    .caption { margin-top: 10px; color: #b52468; font-weight: 700; font-size: 16px; }
+    .nav-row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .nav-row button {
+      flex: 1; padding: 9px; border-radius: 12px; border: 1px solid #f0c7db;
+      background: #fff7fb; color: #8c1d56; font-weight: 600; cursor: pointer;
+    }
+    .audio-note { font-size: 12px; color: #8b7680; margin-top: -4px; margin-bottom: 10px; }
+
+    /* الكعكة والشموع */
+    .cake { margin: 24px auto 14px; width: 210px; }
+    .candles { display: flex; justify-content: center; gap: 16px; margin-bottom: 4px; }
+    .candle { width: 12px; height: 38px; background: #ff85b3; border-radius: 5px; position: relative; cursor: pointer; }
+    .flame {
+      width: 12px; height: 18px; background: radial-gradient(circle, #fff394 20%, #ff9900 75%);
+      border-radius: 50% 50% 20% 20%; position: absolute; top: -20px; left: 0;
+    }
+    .candle.out .flame { display: none; }
+    .candle.out { opacity: .65; }
+    .layer { height: 42px; background: #ff9ec4; border-radius: 14px 14px 6px 6px; border-bottom: 5px solid #fff; }
+    .layer.bottom { height: 52px; width: 230px; margin: 0 -10px; background: #f47cb0; border-radius: 10px 10px 18px 18px; }
+
+    /* الباقة المتحركة (المحطة الأخيرة) */
+    .rose-wrap {
+      background: #040206; border-radius: 20px; padding: 12px; margin: 10px 0 12px;
+      box-shadow: 0 14px 32px rgba(15, 5, 14, .45);
+    }
+    .rose-quote {
+      color: rgba(255, 222, 236, 0.8); font-size: 12px; margin-bottom: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 1. شاشة القفل -->
+    <div class="screen active" id="s1">
+      <div style="font-size:42px">🔒</div>
+      <h2>استني يا Chocho</h2>
+      <p>تاريخ أول مرة اتكلمنا فيه 😉</p>
+      <input id="pass" type="password" placeholder="اكتب الباسوورد هنا" onkeydown="if(event.key==='Enter')unlock()" />
+      <div class="err" id="err"></div>
+      <button class="btn" onclick="unlock()">افتح الهدية ♡</button>
+      <div class="reply-box" id="unlockMsg"></div>
+    </div>
+
+    <!-- 2. الظرف وورقة الرسالة -->
+    <div class="screen" id="s2">
+      <h2>رسالة ليك ♡</h2>
+      <div class="envelope" id="envelopeBox" onclick="openEnvelope()">
+        <div class="seal">♥</div>
+      </div>
+      <p id="envHint">اضغط على الظرف لفتحه</p>
+      <div class="letter-paper" id="envMsg"></div>
+      <button class="btn" id="toPhotosBtn" style="display:none; margin-top:12px;" onclick="go('s3')">
+        كمل للصور والأغنية ♡
+      </button>
+    </div>
+
+    <!-- 3. الصوت والألبوم -->
+    <div class="screen" id="s3">
+      <h2>الأغنية والذكريات ♡</h2>
+      <audio id="song" controls preload="metadata" style="width:100%; margin-bottom:8px;">
+        <source src="song.mp3" type="audio/mpeg" />
+      </audio>
+      <div class="audio-note" id="audioNote">ارفع ملف song.mp3 في المستودع لتشغيل الأغنية</div>
+      <div class="polaroid">
+        <img id="photo" alt="صورة" />
+        <div class="caption" id="caption">♡ بحبك</div>
+      </div>
+      <div class="nav-row">
+        <button onclick="prevSlide()">السابق</button>
+        <button onclick="nextSlide()">التالي</button>
+      </div>
+      <div id="counter" style="font-size:13px; color:#888; margin-bottom:12px;">1 / 3</div>
+      <button class="btn" onclick="go('s4')">كمل للكعكة ♡</button>
+    </div>
+
+    <!-- 4. الكعكة -->
+    <div class="screen" id="s4">
+      <h2>طفي الشمع</h2>
+      <p id="cakeMsg">اضغط على كل شمعة لإطفائها</p>
+      <div class="cake">
+        <div class="candles" id="candles">
+          <div class="candle" onclick="blow(this)"><div class="flame"></div></div>
+          <div class="candle" onclick="blow(this)"><div class="flame"></div></div>
+          <div class="candle" onclick="blow(this)"><div class="flame"></div></div>
+        </div>
+        <div class="layer"></div>
+        <div class="layer bottom"></div>
+      </div>
+      <button class="btn" style="margin-top:16px;" onclick="go('s5')">الختام: باقة الورد ♡</button>
+    </div>
+
+    <!-- 5. الختام: باقة الورد المتحركة -->
+    <div class="screen" id="s5">
+      <h2 style="color:#ff6fa5;">باقة ليك يا Chocho ♡</h2>
+      <div class="rose-wrap">
+        <div class="rose-quote" id="roseQuote">Real flowers die. These don't.</div>
+        <canvas id="roseCanvas" width="340" height="460" style="width:100%; border-radius:14px; display:block; background:#040206;"></canvas>
+      </div>
+      <button class="btn secondary" onclick="go('s3')">رجوع للصور ♡</button>
+      <button class="btn" style="margin-top:10px;" onclick="location.reload()">من الأول ↺</button>
+    </div>
+  </div>
+
+  <script>
+    const ALLOWED_PASSWORDS = ["11/4/2026", "11/04/2026"];
+    const makeSvg = (text, bg, fg) =>
+      "data:image/svg+xml;charset=UTF-8," +
+      encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="500"><rect width="100%" height="100%" fill="${bg}"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-size="38" font-family="sans-serif">${text}</text></svg>`);
+
+    const slides = [
+      { src: "IMG_4348.jpeg", fallback: makeSvg("♡ Photo 1", "%23ffe3ee", "%23b52468"), cap: "♡ بحبك" },
+      { src: "IMG_4701.png", fallback: makeSvg("أجمل أيامنا", "%23f3d9ff", "%238c1d56"), cap: "أجمل أيامنا" },
+      { src: "IMG_5813.jpeg", fallback: makeSvg("دائماً معاً", "%23ffd6e7", "%23b52468"), cap: "دائماً معاً" }
+    ];
+    let idx = 0;
+    let roseAnimId = null;
+    let roseStartTime = 0;
+
+    function go(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      if (id === "s3") {
+        renderSlide();
+        const a = document.getElementById("song");
+        a.play().catch(() => {});
+      }
+      if (id === "s5") {
+        startRoseBouquet();
+      } else if (roseAnimId) {
+        cancelAnimationFrame(roseAnimId);
+        roseAnimId = null;
+      }
+    }
+
+    function unlock() {
+      const val = document.getElementById("pass").value.trim().replace(/\s+/g, "");
+      const msg = document.getElementById("unlockMsg");
+      if (ALLOWED_PASSWORDS.includes(val)) {
+        document.getElementById("err").textContent = "";
+        msg.textContent = "صح! جاري فتح هديتك يا Chocho ♡";
+        msg.classList.add("show");
+        setTimeout(() => go("s2"), 700);
+      } else {
+        msg.classList.remove("show");
+        document.getElementById("err").textContent = "الباسوورد غلط، جرّب تاني";
+      }
+    }
+
+    function openEnvelope() {
+      const env = document.getElementById("envelopeBox");
+      const msg = document.getElementById("envMsg");
+      const btn = document.getElementById("toPhotosBtn");
+      const hint = document.getElementById("envHint");
+
+      msg.innerHTML =
+        "شهاب وراجلي الغالي، مع بداية سنة جديدة حبيت أقولك إنك أجمل حاجة عرفتها في السنة هاذي. " +
+        "من أول يوم حكينا فيه والوقت معاك له طعم أحلى، وصوتك صار أمان بالنسبة لي ووجودك سند. " +
+        "في 2027 أتمنى لك أيام كلها خير وبركة، ضحكة ما تفارقك، ونجاح يفرح قلبك… " +
+        "وأتمنى نبقى مع بعض خطوة بخطوة. كل عام وأنت بخير يا صغنوني ♡ نحبك برشا ♡" +
+        "<br><br><strong>من حبك سارة</strong>";
+
+      env.style.display = "none";
+      hint.textContent = "اقرأ الرسالة براحتك، وبعدها كمل للصور";
+      msg.classList.add("show");
+      btn.style.display = "block";
+    }
+
+    function renderSlide() {
+      const img = document.getElementById("photo");
+      const current = slides[idx];
+      img.onerror = () => { img.onerror = null; img.src = current.fallback; };
+      img.src = current.src;
+      document.getElementById("caption").textContent = current.cap;
+      document.getElementById("counter").textContent = `${idx + 1} / ${slides.length}`;
+    }
+
+    function nextSlide() { idx = (idx + 1) % slides.length; renderSlide(); }
+    function prevSlide() { idx = (idx - 1 + slides.length) % slides.length; renderSlide(); }
+
+    function blow(el) {
+      el.classList.add("out");
+      const left = document.querySelectorAll(".candle:not(.out)").length;
+      if (left === 0) {
+        document.getElementById("cakeMsg").textContent = "🎉 كل سنة وأنت طيب يا حبيبي ♡";
+      }
+    }
+
+    function drawRoseHead(ctx, cx, cy, radius, time, seedOffset) {
+      const rings = 7;
+      for (let r = rings; r >= 1; r--) {
+        const t = r / rings;
+        const rad = radius * t;
+        const petalsInRing = Math.max(5, Math.round(5 + t * 9));
+        const grad = ctx.createRadialGradient(cx, cy - rad * 0.15, rad * 0.1, cx, cy, rad * 1.15);
+        grad.addColorStop(0, r <= 2 ? "#ff2a85" : "#ff5aa6");
+        grad.addColorStop(0.7, "#c91662");
+        grad.addColorStop(1, "#5e072e");
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(Math.sin(time * 0.001 + seedOffset) * 0.03);
+
+        for (let i = 0; i < petalsInRing; i++) {
+          const ang = (i / petalsInRing) * Math.PI * 2 + r * 0.55;
+          const px = Math.cos(ang) * rad * 0.58;
+          const py = Math.sin(ang) * rad * 0.42;
+          const pulse = 0.94 + 0.06 * Math.sin(time * 0.003 + i + r);
+
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(ang + Math.PI / 2);
+          ctx.scale(pulse, pulse);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rad * 0.44, rad * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255, 196, 224, 0.35)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          // لمسة حروف ASCII خفيفة متناسقة على البتلة
+          ctx.fillStyle = "rgba(255, 228, 241, 0.55)";
+          ctx.font = "8px monospace";
+          ctx.fillText("rose"[(i + r) % 4], -6, 3);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+    }
+
+    function startRoseBouquet() {
+      const canvas = document.getElementById("roseCanvas");
+      const quoteEl = document.getElementById("roseQuote");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+
+      const drifters = Array.from({ length: 24 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: -0.25 - Math.random() * 0.35,
+        vy: 0.3 + Math.random() * 0.55,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.04,
+        size: 4 + Math.random() * 4,
+        alpha: 0.2 + Math.random() * 0.35
+      }));
+
+      roseStartTime = performance.now();
+      quoteEl.textContent = "Real flowers die. These don't.";
+
+      function render(now) {
+        const elapsed = now - roseStartTime;
+        ctx.fillStyle = "#040206";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // بتلات خفيفة في الخلفية
+        for (const p of drifters) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          if (p.y > canvas.height + 12) { p.y = -12; p.x = Math.random() * canvas.width; }
+          if (p.x < -12) p.x = canvas.width + 12;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = "#ff4d94";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        const breath = 1 + Math.sin(elapsed * 0.002) * 0.022;
+        const sway = Math.sin(elapsed * 0.0012) * 0.02;
+
+        ctx.save();
+        ctx.translate(canvas.width * 0.5, canvas.height * 0.52);
+        ctx.rotate(sway);
+        ctx.scale(breath, breath);
+
+        // هالة وردية خلف الباقة
+        const aura = ctx.createRadialGradient(0, -88, 12, 0, -88, 155);
+        aura.addColorStop(0, "rgba(255, 42, 133, 0.32)");
+        aura.addColorStop(1, "rgba(255, 42, 133, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -88, 155, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ورق التغليف المخروطي الفضي/الرمادي
+        const wrapGrad = ctx.createLinearGradient(-95, -25, 95, 175);
+        wrapGrad.addColorStop(0, "#cfd6e4");
+        wrapGrad.addColorStop(0.5, "#7e8799");
+        wrapGrad.addColorStop(1, "#373d4a");
+        ctx.fillStyle = wrapGrad;
+        ctx.beginPath();
+        ctx.moveTo(-98, -32);
+        ctx.lineTo(98, -32);
+        ctx.lineTo(28, 176);
+        ctx.lineTo(-28, 176);
+        ctx.closePath();
+        ctx.fill();
+
+        // طيات التغليف
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1.5;
+        for (const offset of [-48, -16, 16, 48]) {
+          ctx.beginPath();
+          ctx.moveTo(offset, -32);
+          ctx.lineTo(offset * 0.25, 176);
+          ctx.stroke();
+        }
+
+        // أوراق خضراء مرتبة
+        const leaves = [
+          { x: -82, y: -42, rot: -0.6 },
+          { x: -54, y: -32, rot: -0.35 },
+          { x: 54,  y: -32, rot: 0.35 },
+          { x: 82,  y: -42, rot: 0.6 }
+        ];
+        for (const lf of leaves) {
+          ctx.save();
+          ctx.translate(lf.x, lf.y);
+          ctx.rotate(lf.rot);
+          ctx.fillStyle = "#1f7a58";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 34, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // رؤوس الورد المتماسكة
+        drawRoseHead(ctx, -56, -86, 44, elapsed, 1.1);
+        drawRoseHead(ctx, 56,  -86, 44, elapsed, 2.4);
+        drawRoseHead(ctx, -30, -124, 38, elapsed, 3.7);
+        drawRoseHead(ctx, 32,  -122, 38, elapsed, 4.9);
+        drawRoseHead(ctx, 0,   -96, 54, elapsed, 0.3);
+
+        // فيونكة متناسقة في المنتصف
+        ctx.strokeStyle = "#f2f5fa";
+        ctx.fillStyle = "rgba(235, 240, 250, 0.28)";
+        ctx.lineWidth = 3;
+        for (const dir of [-1, 1]) {
+          ctx.beginPath();
+          ctx.ellipse(dir * 34, 8, 30, 15, dir * -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(dir * 8, 16);
+          ctx.quadraticCurveTo(dir * 26, 65, dir * 48, 108);
+          ctx.stroke();
+        }
+        ctx.fillStyle = "#e5eaf3";
+        ctx.beginPath();
+        ctx.arc(0, 10, 9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // خيط وبطاقة "for you" في مكان مريح بدون تغطية
+        const tagSwing = 0.16 + Math.sin(elapsed * 0.0025) * 0.05;
+        ctx.strokeStyle = "rgba(240,244,250,0.75)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(14, 16);
+        ctx.lineTo(66, 56);
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(58, 52);
+        ctx.rotate(tagSwing);
+        ctx.fillStyle = "#120f17";
+        ctx.strokeStyle = "#dce2ee";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 94, 34, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(13, 17, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.font = "600 13px ui-monospace, monospace";
+        ctx.fillText("for you", 25, 22);
+        ctx.restore();
+
+        ctx.restore();
+
+        if (elapsed > 4500) quoteEl.textContent = "Yours, forever. ♡";
+        roseAnimId = requestAnimationFrame(render);
+      }
+
+      if (roseAnimId) cancelAnimationFrame(roseAnimId);
+      roseAnimId = requestAnimationFrame(render);
+    }
+
+    const audioEl = document.getElementById("song");
+    audioEl.addEventListener("error", () => {
+      document.getElementById("audioNote").textContent = "لم يتم العثور على song.mp3 بعد (الموقع يعمل بدونه)";
+    });
+    audioEl.addEventListener("loadedmetadata", () => {
+      document.getElementById("audioNote").textContent = "الأغنية جاهزة للتشغيل ♡";
+    });
+    renderSlide();
+  </script>
+</body>
+</html>
